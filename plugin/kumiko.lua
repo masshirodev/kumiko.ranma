@@ -454,7 +454,9 @@ local function open_url(url)
     ranma.copy(url)
     return ranma.toast("kumiko: ranma runs elsewhere; copied the address instead")
   end
-  ranma.spawn({ "xdg-open", url }, { timeout = 10 })
+  -- setsid: with no browser running, xdg-open stays in the foreground with
+  -- the one it starts, and ranma kills the whole group at the timeout.
+  ranma.spawn({ "sh", "-c", 'setsid -f xdg-open "$1" >/dev/null 2>&1', "sh", url }, { timeout = 10 })
 end
 
 -- A card's checklist: how many are done, and one line per item.
